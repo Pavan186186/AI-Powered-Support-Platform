@@ -14,6 +14,12 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title="AI-Powered Support & Incident Investigation Platform",
         version="0.1.0",
+        telemetry={
+            "tracing": False,
+            "metrics": False,
+            "logs": False,
+            "operation_spans": False,
+        },
     )
 
     application.add_middleware(

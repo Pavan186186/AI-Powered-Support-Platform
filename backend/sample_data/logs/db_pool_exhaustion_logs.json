@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2026-12-04T14:12:03.110Z",
+    "level": "INFO",
+    "service": "billing-service",
+    "error_code": null,
+    "message": "Starting scheduled invoice batch reconciliation for tenant_group=enterprise",
+    "stack_trace": null
+  },
+  {
+    "timestamp": "2026-12-04T14:12:18.442Z",
+    "level": "WARN",
+    "service": "billing-service",
+    "error_code": "ERR_DB_POOL_HIGH_UTIL",
+    "message": "SQLAlchemy QueuePool utilization at 90% (checked_out=18/20, overflow=7/10)",
+    "stack_trace": null
+  },
+  {
+    "timestamp": "2026-12-04T14:12:49.015Z",
+    "level": "ERROR",
+    "service": "billing-service",
+    "error_code": "ERR_DB_POOL_EXHAUSTED",
+    "message": "QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00",
+    "stack_trace": "Traceback (most recent call last):\n  File \"/app/billing/routes/checkout.py\", line 84, in create_invoice\n    db.execute(select(Invoice).where(Invoice.account_id == req.account_id))\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/pool/impl.py\", line 179, in _do_get\n    raise exc.TimeoutError(\nsqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00"
+  },
+  {
+    "timestamp": "2026-12-04T14:12:51.890Z",
+    "level": "ERROR",
+    "service": "billing-service",
+    "error_code": "SQLSTATE_53300",
+    "message": "OperationalError: (psycopg.OperationalError) FATAL: remaining connection slots are reserved for roles with the SUPERUSER attribute",
+    "stack_trace": "Traceback (most recent call last):\n  File \"/app/billing/services/ledger.py\", line 142, in record_payment\n    with SessionLocal() as session:\n  File \"/usr/local/lib/python3.11/site-packages/psycopg/connection.py\", line 732, in connect\n    raise e\npsycopg.OperationalError: FATAL: remaining connection slots are reserved for roles with the SUPERUSER attribute"
+  },
+  {
+    "timestamp": "2026-12-04T14:12:55.301Z",
+    "level": "FATAL",
+    "service": "billing-service",
+    "error_code": "ERR_DB_POOL_EXHAUSTED",
+    "message": "Readiness probe /readyz failed: unable to acquire database connection within 5.0s",
+    "stack_trace": "Traceback (most recent call last):\n  File \"/app/billing/api/health.py\", line 29, in readiness\n    db.execute(text(\"SELECT 1\"))\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/pool/impl.py\", line 179, in _do_get\n    raise exc.TimeoutError(\"connection timed out\")\nsqlalchemy.exc.TimeoutError: connection timed out"
+  },
+  {
+    "timestamp": "2026-12-04T14:13:02.774Z",
+    "level": "WARN",
+    "service": "billing-service",
+    "error_code": null,
+    "message": "Detected 14 connections in 'idle in transaction' state older than 120s from worker pool",
+    "stack_trace": null
+  }
+]

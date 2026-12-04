@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2026-12-04T14:30:05.102Z",
+    "level": "INFO",
+    "service": "session-service",
+    "error_code": null,
+    "message": "Redis Sentinel check passed on primary redis-primary.internal:6379",
+    "stack_trace": null
+  },
+  {
+    "timestamp": "2026-12-04T14:31:12.488Z",
+    "level": "WARN",
+    "service": "session-service",
+    "error_code": "ERR_REDIS_TIMEOUT",
+    "message": "Redis GET session:usr_90412 exceeded 1500ms latency threshold (elapsed=1840ms)",
+    "stack_trace": null
+  },
+  {
+    "timestamp": "2026-12-04T14:31:14.920Z",
+    "level": "ERROR",
+    "service": "session-service",
+    "error_code": "ERR_REDIS_TIMEOUT",
+    "message": "Timeout reading from socket (timeout=2.0s) while reading from redis-primary.internal:6379",
+    "stack_trace": "Traceback (most recent call last):\n  File \"/app/session/store.py\", line 67, in get_session\n    raw = self.redis_client.get(f\"session:{session_id}\")\n  File \"/usr/local/lib/python3.11/site-packages/redis/connection.py\", line 198, in _read_from_socket\n    raise TimeoutError(\"Timeout reading from socket\")\nredis.exceptions.TimeoutError: Timeout reading from socket"
+  },
+  {
+    "timestamp": "2026-12-04T14:31:16.215Z",
+    "level": "ERROR",
+    "service": "session-service",
+    "error_code": "ERR_CACHE_UNAVAILABLE",
+    "message": "Session cache unavailable after 2 retries; rejecting authenticated request with HTTP 503",
+    "stack_trace": "Traceback (most recent call last):\n  File \"/app/session/middleware.py\", line 45, in verify_session\n    session_data = await store.get_session(token_sid)\n  File \"/app/session/store.py\", line 73, in get_session\n    raise CacheUnavailableError(\"Redis read timeout\") from exc\napp.session.errors.CacheUnavailableError: Redis read timeout"
+  },
+  {
+    "timestamp": "2026-12-04T14:31:19.004Z",
+    "level": "ERROR",
+    "service": "session-service",
+    "error_code": "ERR_REDIS_TIMEOUT",
+    "message": "Slowlog alert: upstream admin task executed KEYS session:* blocking Redis event loop for 2410ms",
+    "stack_trace": null
+  },
+  {
+    "timestamp": "2026-12-04T14:31:45.650Z",
+    "level": "INFO",
+    "service": "session-service",
+    "error_code": null,
+    "message": "Redis socket latency normalized (< 4ms p99) after terminating blocking admin client",
+    "stack_trace": null
+  }
+]

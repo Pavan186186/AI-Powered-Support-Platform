@@ -2,9 +2,9 @@
 
 from fastapi.testclient import TestClient
 
+import app.models  # noqa: F401 - register ORM models on Base.metadata
 from app.core.database import Base
 from app.main import app
-import app.models  # noqa: F401 - register ORM models on Base.metadata
 
 client = TestClient(app)
 

@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2026-12-04T14:45:01.210Z",
+    "level": "INFO",
+    "service": "auth-api",
+    "error_code": null,
+    "message": "Activated RSA signing key kid=auth-key-2026-12 on auth-api-pod-7b9d",
+    "stack_trace": null
+  },
+  {
+    "timestamp": "2026-12-04T14:45:08.532Z",
+    "level": "WARN",
+    "service": "auth-api",
+    "error_code": "ERR_AUTH_JWT_EXPIRED",
+    "message": "Signature has expired: exp=1796395490, now=1796395508, clock_skew_leeway=10s",
+    "stack_trace": null
+  },
+  {
+    "timestamp": "2026-12-04T14:45:11.844Z",
+    "level": "ERROR",
+    "service": "auth-api",
+    "error_code": "ERR_TOKEN_INVALID",
+    "message": "InvalidSignatureError: key kid=auth-key-2026-12 not found in JWKS cache for issuer https://auth.internal",
+    "stack_trace": "Traceback (most recent call last):\n  File \"/app/auth/jwt_verifier.py\", line 92, in decode_access_token\n    signing_key = self.jwks_client.get_signing_key_from_jwt(token)\n  File \"/usr/local/lib/python3.11/site-packages/jwt/jwks_client.py\", line 88, in get_signing_key\n    raise PyJWKClientError(f'Unable to find a signing key that matches: \"{kid}\"')\njwt.exceptions.PyJWKClientError: Unable to find a signing key that matches: \"auth-key-2026-12\""
+  },
+  {
+    "timestamp": "2026-12-04T14:45:14.019Z",
+    "level": "ERROR",
+    "service": "auth-api",
+    "error_code": "ERR_AUTH_JWT_EXPIRED",
+    "message": "Token rejected on /v1/auth/introspect: access token expired 18s after issuance (JWT_ACCESS_TTL_SECONDS=15)",
+    "stack_trace": "Traceback (most recent call last):\n  File \"/app/auth/routes/introspect.py\", line 38, in introspect_token\n    claims = verifier.decode_access_token(body.token)\n  File \"/app/auth/jwt_verifier.py\", line 98, in decode_access_token\n    return jwt.decode(token, signing_key.key, algorithms=[\"RS256\"], leeway=self.leeway)\njwt.exceptions.ExpiredSignatureError: Signature has expired"
+  },
+  {
+    "timestamp": "2026-12-04T14:45:19.775Z",
+    "level": "WARN",
+    "service": "auth-api",
+    "error_code": "ERR_AUTH_JWT_EXPIRED",
+    "message": "Refresh token family revoked after concurrent rotation attempt from client_id=web-dashboard",
+    "stack_trace": null
+  },
+  {
+    "timestamp": "2026-12-04T14:45:25.109Z",
+    "level": "DEBUG",
+    "service": "auth-api",
+    "error_code": null,
+    "message": "Scheduled JWKS cache refresh completed; loaded 2 active public keys",
+    "stack_trace": null
+  }
+]
