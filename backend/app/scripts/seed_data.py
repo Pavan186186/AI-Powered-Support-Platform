@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import json
 import re
 
 from sqlalchemy import select
@@ -11,7 +12,13 @@ from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal
 from app.models.knowledge_base import KnowledgeBaseArticle
+from app.models.log import Log
+from app.models.ticket import Ticket
+from app.schemas.log import LogCreate
+from app.schemas.ticket import TicketCreate
 from app.services.embeddings import EmbeddingService, get_embedding_service
+from app.services.logs import add_logs
+from app.services.tickets import create_ticket
 
 ALLOWED_CATEGORIES: frozenset[str] = frozenset(
     {"runbook", "postmortem", "faq", "known_issue"}
@@ -261,12 +268,82 @@ def seed_knowledge_base(
     return stats
 
 
+_SAMPLE_INCIDENTS: dict[str, dict[str, str]] = {
+    "redis_timeout_logs.json": {
+        "title": "Session service Redis timeouts",
+        "description": "session-service reports ERR_REDIS_TIMEOUT while reading from redis-primary.",
+        "priority": "high",
+    },
+    "jwt_expiration_logs.json": {
+        "title": "Auth API JWT expiration failures",
+        "description": "auth-api is rejecting requests because JWT signatures have expired.",
+        "priority": "high",
+    },
+    "db_pool_exhaustion_logs.json": {
+        "title": "Billing service database pool exhaustion",
+        "description": "billing-service is exhausting its SQLAlchemy connection pool.",
+        "priority": "critical",
+    },
+}
+
+
+def seed_sample_incidents(
+    db: Session,
+    embedding_service: EmbeddingService,
+    logs_dir: Path | None = None,
+) -> dict[str, int]:
+    """Create one ticket per sample log file and attach any logs that are not stored yet."""
+    resolved_logs_dir = logs_dir or Path(__file__).resolve().parents[2] / "sample_data" / "logs"
+    stats = {"tickets_created": 0, "logs_created": 0, "logs_skipped": 0}
+
+    for filename, meta in _SAMPLE_INCIDENTS.items():
+        log_path = resolved_logs_dir / filename
+        raw_logs = json.loads(log_path.read_text(encoding="utf-8"))
+        payloads = [LogCreate.model_validate(entry) for entry in raw_logs]
+        service = payloads[0].service
+
+        existing = db.scalars(select(Ticket).where(Ticket.title == meta["title"])).first()
+        if existing is None:
+            existing = create_ticket(
+                db=db,
+                payload=TicketCreate(
+                    title=meta["title"],
+                    description=meta["description"],
+                    priority=meta["priority"],
+                    service=service,
+                ),
+                embedding_service=embedding_service,
+            )
+            stats["tickets_created"] += 1
+
+        stored = list(db.scalars(select(Log).where(Log.ticket_id == existing.id)).all())
+        stored_keys = {(row.timestamp, row.message) for row in stored}
+        missing = [
+            payload
+            for payload in payloads
+            if (payload.timestamp, payload.message) not in stored_keys
+        ]
+        stats["logs_skipped"] += len(payloads) - len(missing)
+        if missing:
+            add_logs(
+                db=db,
+                ticket_id=existing.id,
+                payloads=missing,
+                embedding_service=embedding_service,
+            )
+            stats["logs_created"] += len(missing)
+
+    return stats
+
+
 def main() -> None:
     """CLI entry point for `python -m app.scripts.seed_data`."""
     embedding_service = get_embedding_service()
     with SessionLocal() as db:
         summary = seed_knowledge_base(db=db, embedding_service=embedding_service)
+        incidents = seed_sample_incidents(db=db, embedding_service=embedding_service)
     print(f"Knowledge base seeding complete: {summary}")
+    print(f"Sample incident seeding complete: {incidents}")
 
 
 if __name__ == "__main__":
